@@ -59,7 +59,7 @@ onUnmounted(() => clearTimeout(timer));
 
 <style scoped>
 .foot {
-  margin-top: 7rem;
+  margin-top: var(--between);
   padding-top: 4rem;
 }
 .mail {
@@ -85,8 +85,7 @@ ul {
 }
 @media (max-width: 700px) {
   .foot {
-    margin-top: 5rem;
-    padding-top: 3rem;
+    padding-top: 1rem;
   }
   .mail {
     margin-block: 0.75rem 1.5rem;

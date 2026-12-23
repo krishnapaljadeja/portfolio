@@ -131,18 +131,22 @@ export function paintForest(
     if (x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c;
   };
   const last = p.base.length - 1;
+  // Phones have no room beside the text, so nothing grows there, and the ground
+  // keeps one tone for the panels to stand out from.
+  const narrow = margin < 12;
+  const ground = (tone: number) => p.base[narrow ? 0 : tone];
   // With fewer sections than tones, skip tones so the page still ends darkest.
   const toneOf = (i: number) =>
     i ? Math.max(1, last - (ridges.length - i)) : 0;
 
   px.fill(p.base[0]);
   ridges.forEach((row, i) => {
-    px.fill(p.base[toneOf(i + 1)], clamp(row, 0, H) * W);
+    px.fill(ground(toneOf(i + 1)), clamp(row, 0, H) * W);
   });
 
   // The shore above thins out into mist.
   if (start) {
-    const deep = margin < 12 ? 14 : 19;
+    const deep = narrow ? 14 : 19;
     for (let y = start - 3; y < start + deep * 2; y++)
       for (let x = 0; x < W; x++) {
         const v =
@@ -195,7 +199,7 @@ export function paintForest(
       const x = Math.floor(hash(i, 11) * W);
       const y = Math.floor(hash(i, 12) ** 1.3 * H);
       const gap = ridges.some((r) => y < r - 6 && y > r - 26);
-      if (gap || x < margin - 2 || x > W - margin + 2)
+      if (gap || (!narrow && (x < margin - 2 || x > W - margin + 2)))
         set(x, y, p.star[Math.floor(hash(i, 13) ** 0.5 * 2.99)]);
     }
 
@@ -227,7 +231,7 @@ export function paintForest(
           // Mist rises out of the section below and hides the trunks.
           const mist = (y - row + 4) / 20;
           if (dither(x, y) >= mist) set(x, y, color);
-          else if (y < row) set(x, y, p.base[tone]);
+          else if (y < row) set(x, y, ground(tone));
         }
       for (let k = -1; k < W / gap + 1; k++) {
         const x = Math.round((k + hash(k, seed + i)) * gap);
@@ -256,13 +260,14 @@ export function paintForest(
           );
   });
 
+  if (narrow) return ctx.putImageData(image, 0, 0);
+
   // Wooded slopes down both margins: a hillock, and the pines standing on it.
   // Nothing here may reach the text.
   const grow = (x: number, y: number, c: number) => {
     if (Math.min(x, W - 1 - x) < margin - 2) set(x, y, c);
   };
-  const size = clamp(margin, 5, 46);
-  const small = size < 12;
+  const size = Math.min(margin, 46);
   const step = Math.round(clamp(size * 1.1, 13, 38));
   const finds: (() => void)[] = [];
   for (let k = 0; k * step < H + step; k++)
@@ -272,7 +277,7 @@ export function paintForest(
         (k + 1 + side * 0.5 + hash(k, side + 20) * 0.4) * step
       );
       const wide = size * (0.45 + hash(k, side + 30) * 0.4);
-      const pines = small ? 1 : 3;
+      const pines = 3;
       for (let n = 0; n < pines; n++) {
         const from = Math.round(
           wide * ((n + hash(k * 3 + n, side + 40)) / pines) * 0.72
@@ -317,11 +322,11 @@ export function paintForest(
           });
         if (luck < 0.03) {
           finds.push(() =>
-            glow(clamp(x, 1, W - 2), y - 1, small ? 5 : 8, grow)
+            glow(clamp(x, 1, W - 2), y - 1, 8, grow)
           );
           perch(LANTERN, 2);
-        } else if (luck < 0.075) perch(small ? EYES : night ? OWL : BLUEBIRD);
-        else if (luck < 0.1 && !small) perch(night ? EYES : SQUIRREL);
+        } else if (luck < 0.075) perch(night ? OWL : BLUEBIRD);
+        else if (luck < 0.1) perch(night ? EYES : SQUIRREL);
       }
       if (start && top < start + 6) continue;
       for (let from = 0; from < wide; from++) {

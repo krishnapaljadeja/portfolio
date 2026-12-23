@@ -1,6 +1,6 @@
 <template>
   <li class="row">
-    <NuxtLink :to="`/projects/${project.slug}`">
+    <NuxtLink class="slab" :to="`/projects/${project.slug}`">
       <span class="h3 name">{{ project.name }}</span>
       <span class="sum">{{ project.summary }}</span>
       <span class="muted stack">{{ stack }}</span>
@@ -45,7 +45,7 @@ a {
     color: var(--red);
   }
 }
-@media (hover: hover) {
+@media (hover: hover) and (min-width: 761px) {
   a:hover {
     background: var(--panel);
     box-shadow:
@@ -57,14 +57,31 @@ a {
   font-size: 0.9375rem;
 }
 @media (max-width: 760px) {
+  .row,
+  .row:last-child {
+    border: 0;
+  }
+  .row + .row {
+    margin-top: 1.25rem;
+  }
   a {
     grid-template-columns: 1fr;
+    gap: 0.5rem;
   }
   a:active {
-    background: var(--panel);
-    box-shadow:
-      calc(var(--gutter) * -1) 0 var(--panel),
-      var(--gutter) 0 var(--panel);
+    transform: translateY(var(--px));
+  }
+  /* The whole panel is a link, so its name is marked like one. */
+  .name {
+    justify-self: start;
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .stack {
+    color: var(--water);
+    font-weight: 600;
   }
 }
 </style>

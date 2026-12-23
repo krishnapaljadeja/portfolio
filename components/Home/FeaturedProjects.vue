@@ -2,7 +2,7 @@
   <section class="wrap" data-ridge aria-labelledby="work">
     <h2 id="work" class="h2">Selected projects</h2>
 
-    <article v-for="p in featured" :key="p.slug" class="feature">
+    <article v-for="p in featured" :key="p.slug" class="feature slab">
       <div>
         <h3 class="display title">
           <NuxtLink :to="`/projects/${p.slug}`">{{ p.name }}</NuxtLink>
@@ -85,12 +85,23 @@ const copy = {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .feature {
-    margin-top: 1.75rem;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
   }
   .feature + .feature {
-    margin-top: 3.5rem;
+    margin-top: 2rem;
+  }
+  .lead {
+    margin-block: 0.75rem;
+    font-size: 1.0625rem;
+  }
+  /* Already on a panel, so the demo needs only a line above it. */
+  .feature > .demo {
+    padding: 1.75rem 0 0;
+    border-width: 2px 0 0;
+    background: none;
   }
   /* Smaller than the section heading above it. */
   .title {

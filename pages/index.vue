@@ -46,13 +46,12 @@ useHead({
 <style scoped>
 .stack {
   display: grid;
-  gap: 7rem;
+  gap: var(--between);
   padding-top: 7rem;
 }
 @media (max-width: 700px) {
   .stack {
-    gap: 5rem;
-    padding-top: 4.5rem;
+    padding-top: 4rem;
   }
 }
 </style>

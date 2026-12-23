@@ -19,17 +19,21 @@ function paint() {
   const { width, height, top } = box.value.getBoundingClientRect();
   const scale = pixelScale(width, window.innerHeight);
   const hero = box.value.parentElement!.querySelector(".hero");
+  const margin = Math.max(20, (width - 1120) / 2) / scale;
   const layout = {
     w: Math.ceil(width / scale),
     h: Math.ceil(height / scale),
     // The same gutter and column width as .wrap.
-    margin: Math.max(20, (width - 1120) / 2) / scale,
+    margin,
     // The waterfall scene covers everything above this.
     top: hero
       ? Math.round((hero.getBoundingClientRect().bottom - top) / scale)
       : 0,
     ridges: [...box.value.parentElement!.querySelectorAll("[data-ridge]")].map(
-      (e) => Math.round((e.getBoundingClientRect().top - top) / scale) - 9
+      (e) =>
+        Math.round((e.getBoundingClientRect().top - top) / scale) -
+        // Panels start right under a heading, so on phones the mist stops above it.
+        (width <= 760 ? 16 : 9)
     ),
   };
   const night = colorMode.value === "dark";

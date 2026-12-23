@@ -25,19 +25,18 @@
           and will finish in 2027. My CGPA is 9.10. I’m on the team behind
           CodePie, and I was on the core web team at GDG CHARUSAT.
         </p>
-        <h3 class="h3">Hackathons</h3>
-        <ul class="wins">
-          <li>
-            <strong>First runner-up</strong>, Odoo x Amalthea at IIT Gandhinagar
-          </li>
-          <li><strong>Top 7 finalist</strong>, Odoo x NMIT Bengaluru</li>
-          <li>
-            <strong>Winner, open source contribution</strong>, GDG TechSprint
-          </li>
-        </ul>
+        <div class="slab">
+          <h3 class="h3">Hackathons</h3>
+          <ul class="wins">
+            <li v-for="[won, at] in wins" :key="at">
+              <strong>{{ won }}</strong
+              ><span class="sep">, </span><span>{{ at }}</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
-    <div>
+    <div class="slab">
       <h3 class="h3">What I work with</h3>
       <dl>
         <div v-for="[k, v] in tools" :key="k">
@@ -50,6 +49,11 @@
 </template>
 
 <script setup>
+const wins = [
+  ["First runner-up", "Odoo x Amalthea at IIT Gandhinagar"],
+  ["Top 7 finalist", "Odoo x NMIT Bengaluru"],
+  ["Winner, open source contribution", "GDG TechSprint"],
+];
 const tools = [
   ["Languages", "TypeScript, JavaScript, Python, Go, SQL, C, C++"],
   ["Backend", "Node.js, Express, FastAPI, Prisma, Sequelize, Socket.IO"],
@@ -188,8 +192,37 @@ dd {
     width: 7rem;
     padding: 5px;
   }
-  .wins li + li {
-    margin-top: 0.5rem;
+  .who p {
+    margin-block: 1.25rem 1.5rem;
+  }
+}
+@media (max-width: 760px) {
+  .about {
+    gap: 1.25rem;
+  }
+  .wins,
+  dl {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 0.875rem;
+  }
+  .wins strong,
+  .wins span {
+    display: block;
+  }
+  .wins .sep {
+    display: none;
+  }
+  dl div {
+    padding: 0;
+    border: 0;
+  }
+  .wins strong,
+  dt {
+    color: var(--water);
+  }
+  dd {
+    color: inherit;
   }
 }
 </style>

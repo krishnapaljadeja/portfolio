@@ -2,7 +2,7 @@
   <section class="wrap" data-ridge aria-labelledby="experience">
     <h2 id="experience" class="h2">Experience</h2>
     <ol>
-      <li v-for="r in roles" :key="r.company">
+      <li v-for="r in roles" :key="r.company" class="slab">
         <p class="muted when">
           <strong v-if="r.now">Current</strong>
           <span>{{ r.period }}</span>
@@ -103,19 +103,40 @@ ul li + li {
 ul li::marker {
   color: var(--red);
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   ol {
+    display: grid;
+    gap: 1.25rem;
     margin-top: 1.5rem;
   }
   ol > li {
     grid-template-columns: 1fr;
-    gap: 0.25rem;
-    padding-block: 1.5rem;
+    gap: 0.5rem;
+    padding-block: 1.25rem;
+    border: 0;
+  }
+  .when {
+    color: var(--water);
+    font-weight: 600;
+  }
+  .when strong {
+    display: block;
+    width: fit-content;
+    margin-bottom: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--red);
+    color: var(--on-red);
+  }
+  ul {
+    margin-top: 1rem;
+  }
+  ul li + li {
+    margin-top: 0.75rem;
   }
   .when > * {
     display: inline;
   }
-  .when > :not(:last-child)::after {
+  .when > span:not(:last-child)::after {
     content: ", ";
   }
 }

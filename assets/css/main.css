@@ -20,6 +20,8 @@
   /* The open ground behind the text, as painted by lib/forest.ts. */
   --ground: #d5e4d1;
   --panel: #dfe9dc;
+  /* Lifts one job or project off the ground on phones. */
+  --card: #f2f7ee;
   --ink: #14292b;
   --muted: #47605f;
   --line: #a1bcaa;
@@ -30,6 +32,8 @@
   --px: 4px;
   --dock: 3.5rem;
   --gutter: 1.25rem;
+  /* Between sections: room for a ridge of trees that touches no text. */
+  --between: 10.5rem;
   --display: "Jersey 15", "Arial Narrow", sans-serif;
   color-scheme: light;
 }
@@ -37,6 +41,7 @@
   --page: #0c1c26;
   --ground: #0c1c26;
   --panel: #132a36;
+  --card: #17323f;
   --ink: #e9f2e4;
   --muted: #a3b8b6;
   --line: #2b4753;
@@ -45,6 +50,12 @@
   --water: #86cfcf;
   --sky: #0d1f2f;
   color-scheme: dark;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 1rem;
+  }
 }
 
 html {
@@ -130,6 +141,24 @@ main:focus {
 @media (pointer: coarse) {
   .link {
     padding-block: 0.7rem;
+  }
+}
+
+/* On phones, each separate thing sits on a panel of its own, with the same
+   notched corners as the buttons. Wider screens tell them apart by columns. */
+@media (max-width: 760px) {
+  .slab {
+    margin: var(--px);
+    padding: 1.25rem 1rem;
+    background: var(--card);
+    box-shadow:
+      0 calc(var(--px) * -1) var(--card),
+      0 var(--px) var(--card),
+      calc(var(--px) * -1) 0 var(--card),
+      var(--px) 0 var(--card);
+  }
+  .dark .slab {
+    --line: #436572;
   }
 }
 

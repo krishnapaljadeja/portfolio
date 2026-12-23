@@ -45,7 +45,7 @@
           <li v-for="f in project.features" :key="f">{{ f }}</li>
         </ul>
       </div>
-      <aside>
+      <aside class="slab">
         <h2 class="h3">Status</h2>
         <p>{{ project.status }}</p>
         <template v-if="project.team || project.teamNote">
@@ -185,7 +185,7 @@ aside p {
   margin-bottom: 1.75rem;
 }
 .try {
-  margin-top: 5rem;
+  margin-top: var(--between);
 }
 .try .h2 {
   margin-bottom: 1.5rem;
@@ -224,8 +224,11 @@ aside p {
   aside ul {
     columns: 2;
   }
-  .try {
-    margin-top: 4rem;
+  aside .h3 {
+    margin-bottom: 0.25rem;
+  }
+  .features li + li {
+    margin-top: 0.75rem;
   }
   .next {
     margin-top: 4rem;
