@@ -40,14 +40,18 @@ a {
   gap: 0.25rem 2rem;
   padding-block: 1.125rem;
 }
-a:hover .name {
-  color: var(--red);
+@media (hover: hover) {
+  a:hover .name {
+    color: var(--red);
+  }
 }
-a:hover {
-  background: var(--panel);
-  box-shadow:
-    -1rem 0 var(--panel),
-    1rem 0 var(--panel);
+@media (hover: hover) {
+  a:hover {
+    background: var(--panel);
+    box-shadow:
+      -1rem 0 var(--panel),
+      1rem 0 var(--panel);
+  }
 }
 .stack {
   font-size: 0.9375rem;
@@ -55,6 +59,12 @@ a:hover {
 @media (max-width: 760px) {
   a {
     grid-template-columns: 1fr;
+  }
+  a:active {
+    background: var(--panel);
+    box-shadow:
+      calc(var(--gutter) * -1) 0 var(--panel),
+      var(--gutter) 0 var(--panel);
   }
 }
 </style>

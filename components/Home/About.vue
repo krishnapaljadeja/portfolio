@@ -171,9 +171,25 @@ dd {
     grid-template-columns: 1fr;
   }
 }
+/* The photo shares a row with the heading; everything else runs full width. */
 @media (max-width: 560px) {
   .who {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr;
+    gap: 0 1.25rem;
+    align-items: center;
+  }
+  .who > div:last-child {
+    display: contents;
+  }
+  .who > div:last-child > :not(.h2) {
+    grid-column: 1 / -1;
+  }
+  .portrait {
+    width: 7rem;
+    padding: 5px;
+  }
+  .wins li + li {
+    margin-top: 0.5rem;
   }
 }
 </style>

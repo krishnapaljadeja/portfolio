@@ -83,4 +83,36 @@ ul {
   margin-top: 4rem;
   font-size: 0.9375rem;
 }
+@media (max-width: 700px) {
+  .foot {
+    margin-top: 5rem;
+    padding-top: 3rem;
+  }
+  .mail {
+    margin-block: 0.75rem 1.5rem;
+    gap: 0.5rem 1.5rem;
+  }
+  .mail .btn {
+    margin-inline: 4px;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 1rem;
+  }
+  li {
+    padding-block: 0.625rem;
+    border-top: 2px solid var(--line);
+  }
+  .small {
+    margin-top: 2.5rem;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .foot {
+    padding-bottom: calc(
+      2rem + var(--dock) + var(--px) + env(safe-area-inset-bottom)
+    );
+  }
+}
 </style>

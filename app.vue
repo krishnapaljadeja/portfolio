@@ -9,6 +9,7 @@
       <AppFooter />
     </div>
   </div>
+  <AppDock />
   <Analytics />
 </template>
 

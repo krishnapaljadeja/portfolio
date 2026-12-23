@@ -5,7 +5,12 @@
       University platforms, hackathon builds and developer tools.
     </p>
 
-    <div class="filter" role="group" aria-label="Filter by technology">
+    <div
+      ref="filter"
+      class="filter"
+      role="group"
+      aria-label="Filter by technology"
+    >
       <button type="button" :aria-pressed="!stack" @click="pick('')">
         All
       </button>
@@ -77,6 +82,22 @@ const shown = computed(() =>
 function pick(t) {
   router.replace({ query: t ? { stack: t } : {} });
 }
+// On phones the filters are one row that slides; keep the chosen one in view.
+const filter = ref();
+watch(
+  stack,
+  () => {
+    const row = filter.value;
+    const on = row?.querySelector('[aria-pressed="true"]');
+    if (!on || row.scrollWidth <= row.clientWidth) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row.scrollTo({
+      left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2,
+      behavior: still ? "auto" : "smooth",
+    });
+  },
+  { flush: "post" }
+);
 onMounted(() => {
   // Older links looked like /projects?expand=codepie.
   const old = String(route.query.expand || "")
@@ -111,9 +132,11 @@ h1 {
   font-weight: 600;
   color: var(--muted);
 }
-.filter button:hover {
-  color: var(--ink);
-  background: var(--panel);
+@media (hover: hover) {
+  .filter button:hover {
+    color: var(--ink);
+    background: var(--panel);
+  }
 }
 .filter [aria-pressed="true"] {
   background: var(--ink);
@@ -121,5 +144,30 @@ h1 {
 }
 ul {
   margin-top: 0.75rem;
+}
+@media (max-width: 700px) {
+  .page {
+    padding-top: 1.5rem;
+  }
+  .intro {
+    margin-bottom: 1.25rem;
+  }
+  .filter {
+    position: relative;
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: 0.5rem 3rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* Fades out where there is more to slide to. */
+    mask-image: linear-gradient(to left, transparent, #000 3rem);
+  }
+  .filter::-webkit-scrollbar {
+    display: none;
+  }
+  .filter button {
+    flex: none;
+  }
 }
 </style>

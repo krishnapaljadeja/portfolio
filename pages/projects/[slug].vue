@@ -199,12 +199,36 @@ aside p {
   gap: 0.25rem;
   padding-top: 1.5rem;
 }
-.next a:hover .h2 {
+.next a:hover .h2,
+.next a:active .h2 {
   color: var(--red);
 }
 @media (max-width: 760px) {
+  .page {
+    padding-top: 1rem;
+  }
+  h1 {
+    margin-top: 0.75rem;
+  }
+  .sum {
+    font-size: 1.25rem;
+  }
+  .shot {
+    margin-top: 2rem;
+  }
   .body {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  aside ul {
+    columns: 2;
+  }
+  .try {
+    margin-top: 4rem;
+  }
+  .next {
+    margin-top: 4rem;
   }
 }
 </style>

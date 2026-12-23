@@ -4,8 +4,9 @@
     <ol>
       <li v-for="r in roles" :key="r.company">
         <p class="muted when">
-          <template v-if="r.now"><strong>Current</strong><br /></template
-          >{{ r.period }}<br />{{ r.place }}
+          <strong v-if="r.now">Current</strong>
+          <span>{{ r.period }}</span>
+          <span>{{ r.place }}</span>
         </p>
         <div>
           <h3 class="h3">{{ r.company }}</h3>
@@ -80,6 +81,9 @@ ol > li {
   padding-block: 1.75rem;
   border-top: 2px solid var(--line);
 }
+.when > * {
+  display: block;
+}
 .see {
   margin-top: 0.75rem;
   font-weight: 600;
@@ -100,8 +104,19 @@ ul li::marker {
   color: var(--red);
 }
 @media (max-width: 700px) {
+  ol {
+    margin-top: 1.5rem;
+  }
   ol > li {
     grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding-block: 1.5rem;
+  }
+  .when > * {
+    display: inline;
+  }
+  .when > :not(:last-child)::after {
+    content: ", ";
   }
 }
 </style>

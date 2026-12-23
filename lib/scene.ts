@@ -1,6 +1,6 @@
 /**
  * The waterfall at the top of the site. Everything is generated: two static
- * layers (day and night) are painted once per size, then each frame copies the
+ * layers (day and night) are painted at most once per size, then each frame copies the
  * right one and draws the moving water, mist and fireflies over it.
  */
 import { cut, fallSpeed, flow, gapRows, type Slice } from "./wake.ts";
@@ -96,6 +96,14 @@ interface Fall {
   top: number;
 }
 
+/** A rectangle in scene pixels. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 interface Drop {
   x: number;
   y: number;
@@ -113,7 +121,7 @@ export interface Scene {
   /** Whether a point is on falling water. */
   onFall(x: number, y: number): boolean;
   /** The box around the character, for the button laid over it. */
-  readonly person: { x: number; y: number; w: number; h: number };
+  readonly person: Box;
   notice(noticed: boolean): void;
   swim(): void;
 }
@@ -121,7 +129,9 @@ export interface Scene {
 export function createScene(
   canvas: HTMLCanvasElement,
   W: number,
-  H: number
+  H: number,
+  /** Where text sits, so no star is drawn behind a letter. */
+  quiet: Box[] = []
 ): Scene {
   canvas.width = W;
   canvas.height = H;
@@ -190,12 +200,15 @@ export function createScene(
       }
     if (night) {
       for (let i = 0; i < (W * H) / 420; i++) {
+        const x = Math.floor(hash(i, 1) * W);
         const y = Math.floor(hash(i, 2) ** 1.4 * poolY * 0.62);
-        set(
-          Math.floor(hash(i, 1) * W),
-          y,
-          hash(i, 3) > 0.75 ? p.foam : p.fall[0]
-        );
+        if (
+          quiet.some(
+            (b) => x >= b.x && y >= b.y && x < b.x + b.w && y < b.y + b.h
+          )
+        )
+          continue;
+        set(x, y, hash(i, 3) > 0.75 ? p.foam : p.fall[0]);
       }
     }
     // Sun or moon.
@@ -343,7 +356,10 @@ export function createScene(
   seat.x = Math.round(W * (tall ? 0.16 : 0.345));
   seat.y = bankTop(seat.x + 6) - 6;
 
-  const layers = [paint(DAY, false), paint(NIGHT, true)];
+  // Painting is the slow part, so the other time of day waits until it's needed.
+  const layers: (Uint32Array | undefined)[] = [];
+  const layer = (night: 0 | 1) =>
+    (layers[night] ??= paint(night ? NIGHT : DAY, !!night));
   const palettes = [DAY, NIGHT];
 
   // Which columns are hidden behind the bank, so water never covers it.
@@ -508,13 +524,15 @@ export function createScene(
     const dt = clamp(time - now, 0, 0.1);
     now = time;
     moveHand(dt);
-    const [day, dark] = layers;
-    if (night <= 0) out.set(day);
-    else if (night >= 1) out.set(dark);
-    else
+    if (night <= 0) out.set(layer(0));
+    else if (night >= 1) out.set(layer(1));
+    else {
+      const day = layer(0);
+      const dark = layer(1);
       for (let y = 0, i = 0; y < H; y++)
         for (let x = 0; x < W; x++, i++)
           out[i] = dither(x, y) < night ? dark[i] : day[i];
+    }
 
     const pal = (x: number, y: number) =>
       palettes[night >= 1 || (night > 0 && dither(x, y) < night) ? 1 : 0];

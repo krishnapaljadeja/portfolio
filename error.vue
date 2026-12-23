@@ -33,6 +33,7 @@
       </p>
     </main>
     <AppFooter />
+    <AppDock />
   </div>
 </template>
 

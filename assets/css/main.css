@@ -26,6 +26,8 @@
   --water: #1f6c74;
   --sky: #cbe3d8;
   --px: 4px;
+  --dock: 3.5rem;
+  --gutter: 1.25rem;
   --display: "Jersey 15", "Arial Narrow", sans-serif;
   color-scheme: light;
 }
@@ -45,6 +47,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* Presses have their own styles, so drop the grey flash. */
+  -webkit-tap-highlight-color: transparent;
 }
 /* ScrollSmoother does the easing; doing it twice makes scrolling lag. */
 html.smoothed {
@@ -72,8 +76,11 @@ main:focus {
 }
 
 .wrap {
-  width: min(100% - 2.5rem, 70rem);
+  --left: max(var(--gutter), env(safe-area-inset-left));
+  --right: max(var(--gutter), env(safe-area-inset-right));
+  max-width: calc(70rem + var(--left) + var(--right));
   margin-inline: auto;
+  padding-inline: var(--left) var(--right);
 }
 .display {
   font-family: var(--display);
@@ -85,6 +92,11 @@ main:focus {
   font-family: var(--display);
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   line-height: 1;
+}
+@media (max-width: 700px) {
+  .h2 {
+    font-size: 3rem;
+  }
 }
 .h3 {
   font-family: var(--display);
@@ -100,12 +112,20 @@ main:focus {
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
-.link:hover {
+.link:hover,
+.link:active {
   color: var(--red);
+}
+/* Inline padding makes a link easier to tap without moving the text. */
+@media (pointer: coarse) {
+  .link {
+    padding-block: 0.7rem;
+  }
 }
 
 /* A notched outline, one scene pixel thick. Shadows leave focus rings intact. */
 .btn {
+  touch-action: manipulation;
   --edge: var(--ink);
   display: inline-flex;
   align-items: center;
@@ -123,8 +143,10 @@ main:focus {
     calc(var(--px) * -1) 0 var(--edge),
     var(--px) 0 var(--edge);
 }
-.btn:hover {
-  background: var(--panel);
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--panel);
+  }
 }
 .btn:active {
   transform: translateY(var(--px));
@@ -137,9 +159,11 @@ main:focus {
   background: var(--red);
   color: var(--on-red);
 }
-.btn-main:hover {
-  --edge: var(--ink);
-  background: var(--red);
+@media (hover: hover) {
+  .btn-main:hover {
+    --edge: var(--ink);
+    background: var(--red);
+  }
 }
 
 .skip {
@@ -187,5 +211,16 @@ main:focus {
 @media (max-width: 480px) {
   .demo .says {
     min-height: 4.8em;
+  }
+  .demo .controls {
+    display: grid;
+  }
+  .demo .btn {
+    justify-content: center;
+  }
+}
+@media (max-width: 370px) {
+  .demo .says {
+    min-height: 6.4em;
   }
 }

@@ -41,8 +41,10 @@ function toggle() {
   width: 2.75rem;
   height: 2.75rem;
 }
-.toggle:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .toggle:hover {
+    color: var(--red);
+  }
 }
 svg {
   width: 22px;

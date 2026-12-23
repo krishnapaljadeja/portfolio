@@ -8,7 +8,7 @@
       @pointerleave="scene?.leave()"
       @pointercancel="scene?.leave()"
     ></canvas>
-    <div class="wrap words">
+    <div ref="words" class="wrap words">
       <h1 id="name" class="display">Jadeja Krishnapal</h1>
       <p>
         Full-stack developer in Bengaluru, now an SDE intern at Orizon Labs and
@@ -30,6 +30,7 @@
       v-if="person"
       type="button"
       class="person"
+      :class="{ hinting }"
       :style="person"
       aria-label="Send the character for a swim"
       @pointerenter="scene?.notice(true)"
@@ -38,7 +39,9 @@
       @blur="scene?.notice(false)"
       @click="swim"
     >
-      <span v-if="!swimming" aria-hidden="true">Hi! Click me</span>
+      <span v-if="!swimming" aria-hidden="true"
+        >Hi! {{ touchy ? "Tap" : "Click" }} me</span
+      >
     </button>
   </section>
 </template>
@@ -50,6 +53,7 @@ import { createScene, type Scene } from "~/lib/scene";
 const { site } = useAppConfig();
 const colorMode = useColorMode();
 const canvas = ref<HTMLCanvasElement>();
+const words = ref<HTMLElement>();
 const scene = shallowRef<Scene>();
 
 // The character is drawn on the canvas; this places a real button over it.
@@ -67,21 +71,57 @@ const target = () => (colorMode.value === "dark" ? 1 : 0);
 
 function build() {
   const el = canvas.value!;
-  const { width, height } = el.getBoundingClientRect();
+  const { width, height, left, top } = el.getBoundingClientRect();
   if (!width || !height) return;
-  scale = width < 700 ? 3 : Math.max(4, Math.round(width / 380));
+  // A phone on its side is wide but short, so it needs small pixels too.
+  scale =
+    Math.min(width, height) < 500 || width < 700
+      ? 3
+      : Math.max(4, Math.round(width / 380));
   const W = Math.ceil(width / scale);
   const H = Math.ceil(height / scale);
   if (size === `${W}x${H}`) return;
   size = `${W}x${H}`;
-  scene.value = createScene(el, W, H);
+  const quiet = [...words.value!.querySelectorAll("h1, p")].map((e) => {
+    // Measure the letters, not the block, which can be far wider.
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    const box = range.getBoundingClientRect();
+    return {
+      x: (box.left - left) / scale - 2,
+      y: (box.top - top) / scale - 1,
+      w: box.width / scale + 4,
+      h: box.height / scale + 2,
+    };
+  });
+  scene.value = createScene(el, W, H, quiet);
   scene.value.frame(still ? 3 : performance.now() / 1000, night);
   placePerson();
 }
 const swimming = ref(false);
+// Without a mouse there is nothing to hover, so the character waves once.
+const touchy = ref(false);
+const hinting = ref(false);
+function hint() {
+  touchy.value = matchMedia("(hover: none)").matches;
+  if (!touchy.value) return;
+  const show = (on: boolean) => {
+    if (swimming.value) return;
+    hinting.value = on;
+    scene.value?.notice(on);
+  };
+  const start = setTimeout(() => show(true), 2000);
+  const end = setTimeout(() => show(false), 7000);
+  cleanup.push(
+    () => clearTimeout(start),
+    () => clearTimeout(end)
+  );
+}
 function swim() {
   if (swimming.value) return;
   swimming.value = true;
+  hinting.value = false;
+  scene.value?.notice(false);
   scene.value?.swim();
   setTimeout(() => (swimming.value = false), SWIM_TIME * 1000);
 }
@@ -144,6 +184,7 @@ onMounted(() => {
   };
   onMotion();
   build();
+  hint();
   const resize = new ResizeObserver(build);
   resize.observe(canvas.value!);
   const seen = new IntersectionObserver(([entry]) => {
@@ -204,13 +245,9 @@ canvas {
   opacity: 0;
 }
 .person:hover span,
-.person:focus-visible span {
+.person:focus-visible span,
+.hinting span {
   opacity: 1;
-}
-@media (hover: none) {
-  .person span {
-    display: none;
-  }
 }
 .words {
   position: relative;
@@ -237,5 +274,76 @@ p {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin: 1.25rem -4px 0;
+}
+/* Upright tablets have room for a bigger name above the falls. */
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+  h1 {
+    font-size: 15vw;
+  }
+  p {
+    max-width: 34rem;
+    font-size: 1.375rem;
+  }
+}
+/* Upright phones: the name fills the width, and the scene fills the screen
+   down to the dock. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .hero {
+    height: clamp(33rem, 100svh - var(--dock) + 1rem, 60rem);
+  }
+  .words {
+    padding-top: clamp(3.75rem, 11svh, 7rem);
+  }
+  h1 {
+    font-size: min(22vw, 11.5svh, 8rem);
+  }
+  p {
+    margin-top: 1rem;
+    font-size: clamp(1.0625rem, 4.8vw, 1.25rem);
+    line-height: 1.4;
+  }
+  .actions {
+    flex-wrap: nowrap;
+    margin-top: 1rem;
+  }
+  .actions .btn {
+    padding-inline: clamp(0.625rem, 3.6vw, 1rem);
+    white-space: nowrap;
+  }
+}
+/* Phones on their side: one line for the name, with the text on the left and
+   the falls on the right. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    height: max(20rem, 100svh);
+  }
+  .words {
+    padding-top: 3.25rem;
+  }
+  h1 {
+    max-width: none;
+    font-size: min(3.5rem, 6vw);
+  }
+  p {
+    max-width: 46vw;
+    margin-top: 0.75rem;
+    font-size: clamp(0.9375rem, 1.9vw, 1rem);
+    line-height: 1.3;
+  }
+  .actions {
+    margin-top: 0.75rem;
+  }
+}
+/* Too narrow for two halves, as when a page is zoomed far in: stack instead. */
+@media (max-width: 500px) and (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    height: 33rem;
+  }
+  h1 {
+    font-size: 11vw;
+  }
+  p {
+    max-width: none;
+  }
 }
 </style>

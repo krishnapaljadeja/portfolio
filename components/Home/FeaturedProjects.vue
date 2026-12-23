@@ -61,8 +61,13 @@ const copy = {
 .title {
   font-size: clamp(2.75rem, 5vw, 4rem);
 }
-.title a:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .title a:hover {
+    color: var(--red);
+  }
+}
+.title a {
+  padding-block: 0.25rem;
 }
 .lead {
   margin-block: 1rem;
@@ -78,6 +83,22 @@ const copy = {
 @media (max-width: 900px) {
   .feature {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .feature {
+    margin-top: 1.75rem;
+  }
+  .feature + .feature {
+    margin-top: 3.5rem;
+  }
+  /* Smaller than the section heading above it. */
+  .title {
+    font-size: 2.375rem;
+  }
+  .more {
+    gap: 0 1.5rem;
+    margin-top: 0.5rem;
   }
 }
 </style>

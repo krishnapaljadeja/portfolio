@@ -21,6 +21,8 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
+      // Draw under the notch and home bar; the CSS keeps content clear of them.
+      viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
       bodyAttrs: { class: "antialiased" },
       meta: [{ name: "description", content: description }],
       link: [

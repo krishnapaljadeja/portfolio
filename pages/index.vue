@@ -49,4 +49,10 @@ useHead({
   gap: 7rem;
   padding-top: 5rem;
 }
+@media (max-width: 700px) {
+  .stack {
+    gap: 5rem;
+    padding-top: 3rem;
+  }
+}
 </style>
