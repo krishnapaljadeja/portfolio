@@ -1,19 +1,24 @@
-
 {
   "order": 4,
   "name": "Live Reporting System",
-  "url": "#",
-  "github": "https://github.com/",
-  "description": "A university platform for managing SGPs, internships, exams, and results. Features include Excel data import, automated NOC generation, project allocation, and approval workflows. Optimized APIs ensure efficient data handling and streamlined academic processes.",
-  "thumbnail": "/projects/live-reporting.png",
+  "slug": "live-reporting-system",
+  "summary": "Runs student projects, internships, exams and results at CHARUSAT",
+  "url": "http://charusat.edu.in:8114/auth/login",
+  "github": "",
+  "description": "The system CHARUSAT uses to manage student group projects, internships, exams and results, serving over 1,000 students and 100 faculty members. Staff import records from Excel, allocate projects, approve requests and generate the no-objection certificates students need for internships.",
   "status": "Live",
-  "icon": "mdi:school-outline",
-  "techStack": ["PostgreSQL", "Express.js", "React.js", "Node.js"],
+  "techStack": [
+    "PostgreSQL",
+    "Express.js",
+    "React.js",
+    "Node.js"
+  ],
   "features": [
-  "RESTful APIs for managing SGPs, internships, exams, and results",
-  "Excel-based bulk data import using batching and optimized inserts",
-  "Automated NOC generation using real-time database queries",
-  "Dynamic project ID generation with guide and team mapping logic",
-  "Approval workflow with conditional data persistence and reviewer comments"
-]
+    "Imports student records from Excel in batches",
+    "Generates no-objection certificates automatically",
+    "Creates project IDs and matches teams with faculty guides",
+    "Routes requests for approval, with reviewer comments",
+    "Covers group projects, internships, exams and results through one API"
+  ],
+  "codePrivate": true
 }

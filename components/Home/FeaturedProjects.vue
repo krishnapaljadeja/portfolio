@@ -1,46 +1,83 @@
 <template>
-  <div>
-    <h2 class="uppercase text-xs font-semibold text-gray-400 mb-6">
-      FEATURED PROJECTS
-    </h2>
-    <div class="space-y-4">
-      <div
-        v-for="project in featuredProjects"
-        :key="project._path"
-        @click.stop="navigateToProject(project.name)"
-      >
-        <AppProjectCard :project="project" />
+  <section class="wrap" aria-labelledby="work">
+    <h2 id="work" class="h2">Selected projects</h2>
+
+    <article v-for="p in featured" :key="p.slug" class="feature">
+      <div>
+        <h3 class="display title">
+          <NuxtLink :to="`/projects/${p.slug}`">{{ p.name }}</NuxtLink>
+        </h3>
+        <p class="lead">{{ copy[p.slug].what }}</p>
+        <p class="muted">{{ copy[p.slug].try }}</p>
+        <p class="more">
+          <NuxtLink class="link" :to="`/projects/${p.slug}`"
+            >More about {{ p.name }}</NuxtLink
+          >
+          <a
+            v-if="p.url"
+            class="link"
+            :href="p.url"
+            target="_blank"
+            rel="noopener"
+            >Open the app</a
+          >
+        </p>
       </div>
-    </div>
-    <div class="flex items-center justify-center mt-6 text-sm">
-      <UButton
-        label="All Projects &rarr;"
-        to="/projects"
-        variant="link"
-        color="gray"
-      />
-    </div>
-  </div>
+      <DemoSandbox v-if="p.demo === 'sandbox'" />
+      <DemoBreaker v-else />
+    </article>
+  </section>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 const { data: projects } = await useAsyncData("projects-home", () =>
-  queryContent("/projects").find()
+  queryContent("/projects")
+    .only(["slug", "name", "summary", "techStack", "demo", "url", "order"])
+    .sort({ order: 1, $numeric: true })
+    .find()
 );
+const featured = computed(() => projects.value.filter((p) => p.demo));
 
-const featuredProjects = computed(() =>
-  [...(projects.value || [])]
-    .sort((a, b) => Number(a.order || 99) - Number(b.order || 99))
-    .slice(0, 3)
-);
-
-const router = useRouter();
-
-function navigateToProject(projectName: string) {
-  const projectId = projectName.toLowerCase().replace(/\s+/g, "-");
-  router.push({
-    path: "/projects",
-    query: { expand: projectId },
-  });
-}
+const copy = {
+  codepie: {
+    what: "CHARUSAT runs its database, algorithms and competitive programming assessments on CodePie. It has hosted contests with over 500 participants and runs more than 6,000 code executions an hour.",
+    try: "Students submit SQL, and SQL can destroy things. So every submission runs in a separate Docker container. Try to break it.",
+  },
+  "git-history-storyteller": {
+    what: "Give it a GitHub repository and it writes the project’s story, profiles the contributors, and answers questions about the history.",
+    try: "It depends on an AI provider that can go down. A circuit breaker moves questions to a local model when that happens. Try it here.",
+  },
+};
 </script>
+
+<style scoped>
+.feature {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: center;
+  gap: 2rem clamp(2rem, 6vw, 5rem);
+  margin-top: 3.5rem;
+}
+.title {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+}
+.title a:hover {
+  color: var(--red);
+}
+.lead {
+  margin-block: 1rem;
+  font-size: 1.1875rem;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

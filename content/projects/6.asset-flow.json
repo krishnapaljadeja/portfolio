@@ -1,12 +1,12 @@
 {
   "order": 6,
   "name": "Asset Flow",
-  "url": "#",
+  "slug": "asset-flow",
+  "summary": "Tracks company assets from registration to disposal, with conflict-free booking",
+  "url": "",
   "github": "https://github.com/krishnapaljadeja/Odoo_GN_26",
-  "description": "AssetFlow is an ERP-style asset and resource management platform covering the full lifecycle - registration, allocation, transfers, and maintenance - with dashboard KPIs, resource booking with conflict validation, a Kanban-based maintenance workflow, structured audit cycles, reporting, notifications, activity logs, and role-based access across Admin, Asset Manager, Department Head, and Employee roles.",
-  "thumbnail": "/projects/asset-flow.png",
+  "description": "AssetFlow is an ERP-style asset and resource management platform covering the full lifecycle – registration, allocation, transfers, and maintenance – with dashboard KPIs, resource booking with conflict validation, a Kanban-based maintenance workflow, structured audit cycles, reporting, notifications, activity logs, and role-based access across Admin, Asset Manager, Department Head, and Employee roles.",
   "status": "Completed",
-  "icon": "mdi:database-cog-outline",
   "techStack": [
     "PostgreSQL",
     "Express.js",
@@ -24,5 +24,9 @@
     "Maintenance Kanban board with automatic asset status updates",
     "Structured audit cycles with discrepancy reports",
     "Granular RBAC for Admin, Asset Manager, Department Head, and Employee roles"
+  ],
+  "team": [
+    "aaleya5",
+    "Farhaan-Ali"
   ]
 }

@@ -1,19 +1,30 @@
-
 {
   "order": 9,
   "name": "QuiziFY",
+  "slug": "quizify",
+  "summary": "Timed quizzes with automatic scoring and AI-written questions",
   "url": "https://quizify.krishnapaljadeja.com/",
   "github": "https://github.com/krishnapaljadeja/SGP-2",
   "description": "Secure Quiz Web Application with JWT authentication, role-based access, real-time timers, and automated scoring. Features AI-driven quiz generation and comprehensive result tracking.",
-  "thumbnail": "/projects/quizify.png",
   "status": "Completed",
-  "icon": "mdi:clipboard-text-outline",
-  "techStack": ["MongoDB", "Express.js", "Node.js", "EJS", "TailwindCSS"],
+  "techStack": [
+    "MongoDB",
+    "Express.js",
+    "Node.js",
+    "EJS",
+    "Tailwind CSS"
+  ],
   "features": [
     "JWT authentication and role-based access",
     "Real-time timer and automated scoring",
     "Admin panel for quiz management",
     "AI-driven quiz generation",
     "Comprehensive results tracking"
+  ],
+  "shot": "/shots/quizify.webp",
+  "team": [
+    "PrinceDiyora",
+    "RudraDudhat",
+    "Dhruvgabani7"
   ]
 }

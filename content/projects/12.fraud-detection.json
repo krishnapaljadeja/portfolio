@@ -1,12 +1,12 @@
 {
   "order": 12,
   "name": "Fraud Detection System",
-  "url": "#",
+  "slug": "fraud-detection-system",
+  "summary": "Scores transactions for fraud risk as they happen",
+  "url": "",
   "github": "https://github.com/Riyaa3050/Nirma-Hackathon",
   "description": "Real-time fraud detection system using PERN stack and Machine Learning. Analyzes transaction data to predict fraud likelihood based on transaction patterns, amounts, and user behavior.",
-  "thumbnail": "/projects/fraud-detection.png",
   "status": "Completed",
-  "icon": "mdi:shield-check-outline",
   "techStack": [
     "PostgreSQL",
     "Express.js",
@@ -20,5 +20,10 @@
     "Pattern-based fraud detection",
     "User behavior analysis",
     "Automated flagging system"
+  ],
+  "team": [
+    "vasu-CE",
+    "Riyaa3050",
+    "kunj01"
   ]
 }

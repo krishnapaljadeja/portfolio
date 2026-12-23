@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
-module.exports = {
+export default {
+  darkMode: "class",
   content: [
     "./components/**/*.{js,vue,ts}",
     "./layouts/**/*.vue",
@@ -7,6 +8,7 @@ module.exports = {
     "./plugins/**/*.{js,ts}",
     "./nuxt.config.{js,ts}",
     "./app.vue",
+    "./error.vue",
   ],
   theme: {
     extend: {
@@ -18,7 +20,7 @@ module.exports = {
     },
     fontFamily: {
       sans: [
-        "Inter",
+        '"Atkinson Hyperlegible Next"',
         "Avenir Next",
         "Roboto",
         "-apple-system",
@@ -47,5 +49,4 @@ module.exports = {
       ],
     },
   },
-  plugins: [require("@tailwindcss/typography")],
 } satisfies Config;

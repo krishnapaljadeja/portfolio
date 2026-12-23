@@ -2,20 +2,190 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: "Jersey 15";
+  src: url("~/assets/fonts/jersey-15.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("~/assets/fonts/atkinson-next.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Day and night share names with the scene palettes in lib/scene.ts. */
+:root {
+  --page: #edf3e8;
+  --panel: #dfe9dc;
+  --ink: #14292b;
+  --muted: #47605f;
+  --line: #bdcfc0;
+  --red: #a3202e;
+  --on-red: #ffffff;
+  --water: #1f6c74;
+  --sky: #cbe3d8;
+  --px: 4px;
+  --display: "Jersey 15", "Arial Narrow", sans-serif;
+  color-scheme: light;
+}
+.dark {
+  --page: #0c1c26;
+  --panel: #132a36;
+  --ink: #e9f2e4;
+  --muted: #a3b8b6;
+  --line: #2b4753;
+  --red: #f27a83;
+  --on-red: #1c0a0d;
+  --water: #86cfcf;
+  --sky: #0d1f2f;
+  color-scheme: dark;
+}
+
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+/* ScrollSmoother does the easing; doing it twice makes scrolling lag. */
+html.smoothed {
+  scroll-behavior: auto;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+::selection {
+  background: var(--red);
+  color: var(--on-red);
+}
+:focus-visible {
+  outline: 3px solid var(--water);
+  outline-offset: 5px;
+}
+main:focus {
+  outline: none;
 }
 
-/* Add smooth scroll for Safari and other browsers that don't support scroll-behavior */
-@media screen and (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
+.wrap {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+.display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.h2 {
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  line-height: 1;
+}
+.h3 {
+  font-family: var(--display);
+  font-size: 1.875rem;
+  line-height: 1.1;
+}
+.muted {
+  color: var(--muted);
+}
+.link {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.link:hover {
+  color: var(--red);
 }
 
-/* Fallback for browsers that don't support scroll-behavior */
-@media screen and (prefers-reduced-motion: reduce) {
+/* A notched outline, one scene pixel thick. Shadows leave focus rings intact. */
+.btn {
+  --edge: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: var(--px);
+  padding: 0.25rem 1rem;
+  background: var(--page);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow:
+    0 calc(var(--px) * -1) var(--edge),
+    0 var(--px) var(--edge),
+    calc(var(--px) * -1) 0 var(--edge),
+    var(--px) 0 var(--edge);
+}
+.btn:hover {
+  background: var(--panel);
+}
+.btn:active {
+  transform: translateY(var(--px));
+}
+.btn[disabled] {
+  opacity: 0.55;
+}
+.btn-main {
+  --edge: var(--red);
+  background: var(--red);
+  color: var(--on-red);
+}
+.btn-main:hover {
+  --edge: var(--ink);
+  background: var(--red);
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -6rem;
+  z-index: 50;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-} 
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared frame for the interactive project demos. */
+.demo {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--panel);
+}
+.demo .controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -4px;
+}
+.demo .says {
+  min-height: 3.2em;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.demo .note {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+@media (max-width: 480px) {
+  .demo .says {
+    min-height: 4.8em;
+  }
+}

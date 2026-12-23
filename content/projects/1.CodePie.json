@@ -1,26 +1,32 @@
 {
   "order": 1,
   "name": "CodePie",
-  "url": "https://codepie.app",
-  "github": "https://github.com/jalaym825/CodePie-Frontend",
-  "description": "A full-stack competitive-programming platform built for CHARUSAT, powering contests, topic-based practice problems, solo/team modes, and real-time leaderboards - now used university-wide for DBMS, DSA, DAA, and CP assessments. SQL problems run in isolated, per-submission Docker containers with dynamically created schemas, and the backend has been stress-tested to reliably handle 1,000+ concurrent submissions.",
-  "thumbnail": "/projects/codepie.png",
+  "slug": "codepie",
+  "summary": "Competitive programming platform CHARUSAT uses to run contests and assessments",
+  "url": "https://codepie.jalaymovaliya.com",
+  "github": "",
+  "description": "CodePie is a university-scale competitive programming platform. Students submit code, a cluster of judges runs it in isolation, and verdicts arrive live while the leaderboard keeps up. It has hosted contests with over 500 participants and runs more than 6,000 code executions an hour. In load tests it took 1,000 submissions a minute without slowing down.",
   "status": "Live",
-  "icon": "mdi:code-tags",
   "techStack": [
+    "Go",
     "PostgreSQL",
-    "Express.js",
     "React.js",
-    "Node.js",
+    "TypeScript",
     "Judge0",
-    "Docker"
+    "Docker",
+    "SQLite"
   ],
   "features": [
-    "Create and schedule secure DSA contests",
-    "Real-time student code evaluation using Judge0",
-    "Anti-cheating via session monitoring and environment isolation",
-    "Scalable backend tested with 200+ concurrent students",
-    "Role-based access for faculty and students",
-    "Practice problems with instant evaluation"
-  ]
+    "Runs Python, Java, C++ and JavaScript on a self-hosted Judge0 cluster, and SQL in separate, disposable containers",
+    "Sends each verdict to the browser live, with no page refresh",
+    "Works out the standings from submissions in a single query, so they are never out of date",
+    "Hosts timed contests for individuals and teams, with partial credit per test",
+    "Shows why a submission failed by comparing expected and actual output",
+    "Offers practice problems by topic and difficulty, with hints",
+    "Gives faculty and students different levels of access"
+  ],
+  "demo": "sandbox",
+  "codePrivate": true,
+  "teamNote": "A team of three: Jalay Movaliya, Vasu Kamani and me.",
+  "shot": "/shots/codepie.webp"
 }

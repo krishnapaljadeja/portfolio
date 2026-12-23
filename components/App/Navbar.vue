@@ -1,39 +1,65 @@
 <template>
-  <header
-    class="fixed top-0 left-0 right-0 z-50 border-b border-gray-200 bg-gray-50/85 backdrop-blur-lg transition-colors duration-300 dark:border-gray-800 dark:bg-black/85"
-  >
-    <UContainer>
-      <div class="flex h-16 items-center justify-between gap-4">
-        <NuxtLink
-          to="/"
-          class="shrink-0 text-lg font-bold text-gray-900 transition-colors duration-300 dark:text-white"
-        >
-          <span class="sm:hidden">KJ</span>
-          <span class="hidden sm:inline">Jadeja Krishnapal Singh</span>
-        </NuxtLink>
-        <nav class="flex items-center gap-3 sm:gap-6">
-          <NuxtLink
-            to="/"
-            class="text-sm font-medium text-gray-600 transition-colors duration-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-          >
-            Home
-          </NuxtLink>
-          <NuxtLink
-            to="/projects"
-            class="text-sm font-medium text-gray-600 transition-colors duration-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-          >
-            Projects
-          </NuxtLink>
-          <NuxtLink
-            to="/krishnapal-jadeja.pdf"
-            target="_blank"
-            class="hidden text-sm font-medium text-gray-600 transition-colors duration-300 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white sm:inline"
-          >
-            Resume
-          </NuxtLink>
-          <AppThemeToggle />
-        </nav>
-      </div>
-    </UContainer>
+  <header class="nav" :class="{ over: route.path === '/' }">
+    <div class="wrap bar">
+      <!-- The home page already opens with the name. -->
+      <NuxtLink v-if="route.path !== '/'" to="/" class="name display"
+        >Krishnapal Jadeja</NuxtLink
+      >
+      <nav aria-label="Main">
+        <NuxtLink to="/projects">Projects</NuxtLink>
+        <a :href="site.resume" target="_blank" rel="noopener">Résumé</a>
+        <AppThemeToggle />
+      </nav>
+    </div>
   </header>
 </template>
+
+<script setup>
+const route = useRoute();
+const { site } = useAppConfig();
+</script>
+
+<style scoped>
+.nav {
+  position: relative;
+  z-index: 10;
+}
+.over {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.name {
+  font-size: 1.625rem;
+}
+nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 2vw, 1rem);
+  font-weight: 600;
+}
+nav > a {
+  padding: 0.625rem 0.5rem;
+}
+nav > a:hover,
+nav > a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+@media (max-width: 480px) {
+  .name {
+    font-size: 1.375rem;
+    max-width: 6rem;
+    line-height: 0.85;
+  }
+}
+</style>

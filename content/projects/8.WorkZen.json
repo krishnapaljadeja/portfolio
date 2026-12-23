@@ -1,15 +1,15 @@
 {
   "order": 8,
   "name": "WorkZen HRMS",
-  "url": "#",
+  "slug": "workzen-hrms",
+  "summary": "Attendance, leave and payroll for HR teams, down to the PDF payslip",
+  "url": "",
   "github": "https://github.com/krishnapaljadeja/ODOOxAmalthea_CodeCatalyst.git",
   "description": "WorkZen is a full-stack Human Resource Management System (HRMS) designed to automate employee management, attendance tracking, leave workflows, payroll processing, and payslip generation. It provides role-based access and a contract-driven architecture for reliable frontend–backend integration.",
-  "thumbnail": "/projects/workzen.png",
   "status": "Completed",
-  "icon": "mdi:account-group-outline",
   "techStack": [
     "PostgreSQL",
-    "Prisma ORM",
+    "Prisma",
     "Express.js",
     "Node.js",
     "React.js",
@@ -25,5 +25,9 @@
     "Downloadable PDF payslips with salary breakdown",
     "Dashboard with real-time HR analytics",
     "Contract-driven API integration using frontend–backend spec"
+  ],
+  "team": [
+    "vasu-CE",
+    "DeepPatel4505"
   ]
 }
