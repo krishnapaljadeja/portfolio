@@ -1,5 +1,5 @@
 <template>
-  <footer id="contact" class="foot">
+  <footer id="contact" class="foot" data-ridge>
     <div class="wrap">
       <h2 class="h2">Get in touch</h2>
       <p class="mail">
@@ -35,6 +35,7 @@
       </ul>
       <p class="muted small">© 2026 Krishnapal Jadeja</p>
     </div>
+    <AppClearing />
   </footer>
 </template>
 
@@ -59,8 +60,7 @@ onUnmounted(() => clearTimeout(timer));
 <style scoped>
 .foot {
   margin-top: 7rem;
-  padding-block: 4rem 2rem;
-  background: var(--panel);
+  padding-top: 4rem;
 }
 .mail {
   display: flex;
@@ -110,9 +110,7 @@ ul {
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .foot {
-    padding-bottom: calc(
-      2rem + var(--dock) + var(--px) + env(safe-area-inset-bottom)
-    );
+    padding-bottom: calc(var(--dock) + var(--px) + env(safe-area-inset-bottom));
   }
 }
 </style>

@@ -1,5 +1,6 @@
 <template>
-  <div>
+  <div class="world">
+    <AppForest />
     <a href="#main" class="skip btn">Skip to content</a>
     <AppNavbar />
     <main id="main" tabindex="-1" class="wrap lost">

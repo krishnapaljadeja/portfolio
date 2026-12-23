@@ -17,10 +17,12 @@
 /* Day and night share names with the scene palettes in lib/scene.ts. */
 :root {
   --page: #edf3e8;
+  /* The open ground behind the text, as painted by lib/forest.ts. */
+  --ground: #d5e4d1;
   --panel: #dfe9dc;
   --ink: #14292b;
   --muted: #47605f;
-  --line: #bdcfc0;
+  --line: #a1bcaa;
   --red: #a3202e;
   --on-red: #ffffff;
   --water: #1f6c74;
@@ -33,6 +35,7 @@
 }
 .dark {
   --page: #0c1c26;
+  --ground: #0c1c26;
   --panel: #132a36;
   --ink: #e9f2e4;
   --muted: #a3b8b6;
@@ -58,7 +61,7 @@ html.smoothed {
   outline: none;
 }
 body {
-  background: var(--page);
+  background: var(--ground);
   color: var(--ink);
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -75,9 +78,16 @@ main:focus {
   outline: none;
 }
 
+/* Holds AppForest behind everything else in it. */
+.world {
+  position: relative;
+  isolation: isolate;
+}
+
 .wrap {
   --left: max(var(--gutter), env(safe-area-inset-left));
   --right: max(var(--gutter), env(safe-area-inset-right));
+  width: 100%;
   max-width: calc(70rem + var(--left) + var(--right));
   margin-inline: auto;
   padding-inline: var(--left) var(--right);
@@ -190,6 +200,7 @@ main:focus {
 
 /* Shared frame for the interactive project demos. */
 .demo {
+  border: 2px solid var(--line);
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--panel);
 }

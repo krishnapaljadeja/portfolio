@@ -3,6 +3,7 @@
  * layers (day and night) are painted at most once per size, then each frame copies the
  * right one and draws the moving water, mist and fireflies over it.
  */
+import { BANK, clamp, col, dither, hash, noise, type Box } from "./pixels.ts";
 import { cut, fallSpeed, flow, gapRows, type Slice } from "./wake.ts";
 import {
   COLORS,
@@ -14,17 +15,6 @@ import {
   type Pose,
 } from "./character.ts";
 
-type RGB = [number, number, number];
-
-const hex = (h: string): RGB => [
-  parseInt(h.slice(1, 3), 16),
-  parseInt(h.slice(3, 5), 16),
-  parseInt(h.slice(5, 7), 16),
-];
-// Canvas pixels are little-endian ABGR.
-const pack = ([r, g, b]: RGB) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
-const col = (h: string) => pack(hex(h));
-
 interface Palette {
   sky: number[];
   ridges: number[];
@@ -34,7 +24,6 @@ interface Palette {
   fall: number[];
   pool: number[];
   bank: number[];
-  page: number;
   foam: number;
 }
 
@@ -46,8 +35,7 @@ const DAY: Palette = {
   bark: col("#5b4238"),
   fall: ["#a9d3d3", "#cde8e2", "#e8f6ea", "#fbfff0"].map(col),
   pool: ["#3b7a82", "#4b8d92", "#66a5a4", "#93c4bb"].map(col),
-  bank: ["#1f4034", "#2f5940", "#4b7a4c"].map(col),
-  page: col("#edf3e8"),
+  bank: BANK[0],
   foam: col("#fbfff0"),
 };
 
@@ -59,49 +47,14 @@ const NIGHT: Palette = {
   bark: col("#241f24"),
   fall: ["#3d7280", "#5c99a2", "#8cc3c4", "#c8ebe2"].map(col),
   pool: ["#102f3c", "#163d4a", "#22525d", "#3f7c82"].map(col),
-  bank: ["#091a1c", "#0f2826", "#193b32"].map(col),
-  page: col("#0c1c26"),
+  bank: BANK[1],
   foam: col("#d8f3e8"),
 };
-
-const BAYER = [
-  0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36,
-  14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41,
-  51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23,
-  61, 29, 53, 21,
-].map((v) => (v + 0.5) / 64);
-const dither = (x: number, y: number) => BAYER[(y & 7) * 8 + (x & 7)];
-
-function hash(x: number, y: number) {
-  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function noise(x: number, y: number) {
-  const xi = Math.floor(x);
-  const yi = Math.floor(y);
-  const u = x - xi;
-  const v = y - yi;
-  const a = u * u * (3 - 2 * u);
-  const b = v * v * (3 - 2 * v);
-  const top = hash(xi, yi) * (1 - a) + hash(xi + 1, yi) * a;
-  const bot = hash(xi, yi + 1) * (1 - a) + hash(xi + 1, yi + 1) * a;
-  return top * (1 - b) + bot * b;
-}
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 interface Fall {
   x: number;
   w: number;
   top: number;
-}
-
-/** A rectangle in scene pixels. */
-export interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 
 interface Drop {
@@ -112,6 +65,8 @@ interface Drop {
   /** The water surface this drop falls back to. */
   floor: number;
 }
+
+type Draw = (rows: string[], x: number, y: number, inWater?: boolean) => void;
 
 export interface Scene {
   frame(time: number, night: number): void;
@@ -124,6 +79,10 @@ export interface Scene {
   readonly person: Box;
   notice(noticed: boolean): void;
   swim(): void;
+  /** The dog asleep beside them, and what it does about being noticed. */
+  readonly dog: Box;
+  stir(awake: boolean): void;
+  pet(): void;
 }
 
 export function createScene(
@@ -174,14 +133,21 @@ export function createScene(
     ? [fallAt(0.69, Math.round(W * 0.17)), fallAt(0.44, 5)]
     : [fallAt(0.73, Math.round(W * 0.075)), fallAt(0.575, 7), fallAt(0.925, 9)];
 
+  // The near shore runs along the whole bottom edge, so the river ends in
+  // ground, and the forest under the scene carries on from there.
+  const shore = clamp((H - poolY) * 0.32, 8, 17);
   const bankTop = (x: number) => {
     const u = x / W;
     const edge = tall ? 0.52 : 0.46;
     const slope = clamp((u - edge + 0.12) / 0.16, 0, 1);
+    const near = H - shore + (noise(x / 19, 44) - 0.5) * 7;
     return Math.round(
-      H * (tall ? 0.88 : 0.84) +
-        (noise(x / 13, 40) - 0.5) * 4 +
-        slope * slope * H * 0.2
+      Math.min(
+        near,
+        H * (tall ? 0.88 : 0.84) +
+          (noise(x / 13, 40) - 0.5) * 4 +
+          slope * slope * H * 0.2
+      )
     );
   };
 
@@ -339,6 +305,13 @@ export function createScene(
         set(x, y, p.bank[tone]);
       }
     }
+    // Bushes and flowers along the near shore.
+    for (let x = Math.round(W * 0.3); x < W; x++) {
+      const y = bankTop(x);
+      if (hash(x, 33) > 0.88) bush(x, y + 2, 2 + hash(x, 34) * 3, x);
+      if (hash(x, 35) > 0.93)
+        set(x, y + 3 + Math.floor(hash(x, 36) * 4), night ? p.fall[1] : p.foam);
+    }
     const sx = seat.x;
     const sy = seat.y;
     for (let y = 0; y < 9; y++)
@@ -357,6 +330,9 @@ export function createScene(
   seat.y = bankTop(seat.x + 6) - 6;
 
   // Painting is the slow part, so the other time of day waits until it's needed.
+  const den = { x: Math.max(1, seat.x - (tall ? 18 : 23)), y: 0 };
+  den.y = bankTop(den.x + 6) + 2;
+
   const layers: (Uint32Array | undefined)[] = [];
   const layer = (night: 0 | 1) =>
     (layers[night] ??= paint(night ? NIGHT : DAY, !!night));
@@ -376,12 +352,14 @@ export function createScene(
 
   let noticed = false;
   let swimStart = -1;
+  let stirred = false;
+  let petted = -9;
   // Where they land in the pool, and where they climb out, from the seat.
   const entry: Point = {
     x: Math.round(W * (tall ? 0.4 : 0.19)),
     y: Math.round(poolY + (H - poolY) * 0.3) - seat.y,
   };
-  const shore: Point = { x: 19, y: poolY + 3 - seat.y };
+  const landing: Point = { x: 19, y: poolY + 3 - seat.y };
   const inks = Object.fromEntries(
     Object.entries(COLORS).map(([k, pair]) => [k, pair.map((c) => c && col(c))])
   );
@@ -461,14 +439,41 @@ export function createScene(
     }
   }
 
+  function drawDog(time: number, draw: Draw) {
+    const since = time - petted;
+    const happy = since >= 0 && since < 2.6;
+    // It wakes for a visitor, and to keep an eye on a swimmer.
+    if (!happy && !stirred && swimStart < 0) {
+      const breath = Math.sin(time * 1.5) > 0.3 ? 1 : 0;
+      const [back, ...rest] = SPRITES.sleep;
+      if (breath) draw([back], den.x, den.y - 6);
+      draw(rest, den.x, den.y - 5);
+      return;
+    }
+    const hop =
+      since >= 0 && since < 1.2 ? Math.abs(Math.sin(since * 7.8)) * 5 : 0;
+    const wag = Math.sin(time * (happy ? 26 : 9)) > 0;
+    draw(SPRITES[wag ? "wag" : "sit"], den.x, den.y - 11 - Math.round(hop));
+    if (happy)
+      for (let i = 0; i < 3; i++) {
+        const t = since - i * 0.45;
+        if (t > 0 && t < 1.5)
+          draw(
+            SPRITES.heart,
+            den.x + 3 + i * 4 + Math.sin(t * 5 + i) * 1.5,
+            den.y - 17 - t * 10
+          );
+      }
+  }
+
   let splashed = 0;
   function drawPerson(
     time: number,
     plot: (x: number, y: number, c: number) => void,
     night: number
   ) {
-    const draw = (name: Pose, ox: number, oy: number, inWater = false) =>
-      SPRITES[name].forEach((row, y) => {
+    const drawRows: Draw = (rows, ox, oy, inWater = false) =>
+      rows.forEach((row, y) => {
         for (let x = 0; x < row.length; x++) {
           if (row[x] === ".") continue;
           const px = Math.round(ox) + x;
@@ -480,6 +485,10 @@ export function createScene(
         }
       });
 
+    const draw = (name: Pose, ox: number, oy: number, inWater = false) =>
+      drawRows(SPRITES[name], ox, oy, inWater);
+    drawDog(time, drawRows);
+
     const t = time - swimStart;
     if (swimStart < 0 || t >= SWIM_TIME) {
       swimStart = -1;
@@ -488,6 +497,9 @@ export function createScene(
         const side = Math.sin(time * 11) > 0 ? 1 : 0;
         draw("wave", seat.x, seat.y - 17);
         const skin = inks.s[night > 0.5 ? 1 : 0] as number;
+        // A blink closes the top half of both eyes.
+        if (time % 2.4 < 0.14)
+          for (const eye of [4, 7]) plot(seat.x + eye, seat.y - 12, skin);
         for (let y = 0; y < 2; y++)
           plot(seat.x + 13 + side * 3, seat.y - 14 + y, skin);
       } else {
@@ -504,7 +516,7 @@ export function createScene(
       burst(seat.x + entry.x + 5, seat.y + entry.y, splashed ? 8 : 46);
       splashed++;
     }
-    const { pose, at } = swimAt(t, entry, shore);
+    const { pose, at } = swimAt(t, entry, landing);
     if (pose === "under") return;
     if (pose === "swim") {
       const x = seat.x + at.x;
@@ -659,11 +671,6 @@ export function createScene(
         if (on > 0.1) plot(x, y, on > 0.6 ? FIREFLY : FIREFLY_DIM);
       }
 
-    // The bottom edge dissolves into the page.
-    for (let y = H - 9; y < H; y++)
-      for (let x = 0; x < W; x++)
-        if (dither(x, y) < (y - H + 10) / 9) plot(x, y, pal(x, y).page);
-
     ctx.putImageData(image, 0, 0);
   }
 
@@ -680,6 +687,13 @@ export function createScene(
     },
     onFall: (x, y) => falls.some((f) => inFall(f, x, y)),
     person: { x: seat.x - 1, y: seat.y - 19, w: 20, h: 25 },
+    dog: { x: den.x - 1, y: den.y - 13, w: 16, h: 15 },
+    stir(on) {
+      stirred = on;
+    },
+    pet() {
+      petted = now;
+    },
     notice(on) {
       noticed = on;
     },

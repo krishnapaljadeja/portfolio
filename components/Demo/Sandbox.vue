@@ -2,10 +2,10 @@
   <div class="demo">
     <div class="controls">
       <button type="button" class="btn btn-main" @click="add('query', 200)">
-        Submit 200 queries
+        Submit 200 solutions
       </button>
       <button type="button" class="btn" @click="add('drop', 1)">
-        Submit a DROP TABLE
+        Submit something harmful
       </button>
     </div>
 
@@ -19,7 +19,7 @@
     <div
       class="slots"
       role="img"
-      :aria-label="`${busy} of ${SIZE} containers running`"
+      :aria-label="`${busy} of ${SIZE} sandboxes running`"
     >
       <span
         v-for="(slot, i) in slots"
@@ -31,8 +31,7 @@
 
     <p class="says" aria-live="polite">{{ message }}</p>
     <p class="muted note">
-      A simplified model with {{ SIZE }} containers. CodePie’s own limits
-      differ.
+      A simplified model with {{ SIZE }} sandboxes. CodePie’s own limits differ.
     </p>
   </div>
 </template>
@@ -54,18 +53,18 @@ const waiting = ref(0);
 const finished = ref(0);
 const busy = computed(() => slots.value.filter(Boolean).length);
 const message = ref(
-  "Each query gets a container of its own, and the container is deleted once the query has run."
+  "Each submission gets a sandbox of its own, which is deleted once the code has run."
 );
 let timer: ReturnType<typeof setInterval> | undefined;
 
 function add(kind: Kind, count: number) {
-  // A destructive query goes first, so its effect is easy to see.
+  // Harmful code goes first, so its effect is easy to see.
   if (kind === "drop") pool.queue.unshift("drop");
   else submit(pool, kind, count);
   message.value =
     kind === "drop"
-      ? "DROP TABLE is next in line for a free container."
-      : `${count} queries sent. Each one builds its schema inside its own container.`;
+      ? "The harmful code is next in line for a free sandbox."
+      : `${count} solutions sent, in C++, Python, Java, SQL and more. Each has its own sandbox.`;
   timer ??= setInterval(advance, 90);
   advance();
 }
@@ -79,15 +78,15 @@ function advance() {
   finished.value = pool.finished;
   if (!wasRunning && running("drop"))
     message.value =
-      "DROP TABLE is running in the red container. It can only reach the tables in there.";
+      "The harmful code is running in the red sandbox. It can only reach what is in there.";
   if (pool.dropped > dropped)
     message.value =
-      "The dropped table went away with its container. No other submission was affected.";
+      "The damage went away with its sandbox. No other submission was affected.";
   if (isIdle(pool)) {
     clearInterval(timer);
     timer = undefined;
     if (pool.dropped === dropped)
-      message.value = `All ${finished.value} submissions have run, and every container has been deleted.`;
+      message.value = `All ${finished.value} submissions have run, and every sandbox has been deleted.`;
   }
 }
 onUnmounted(() => clearInterval(timer));

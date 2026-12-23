@@ -26,8 +26,15 @@ export default defineNuxtConfig({
       bodyAttrs: { class: "antialiased" },
       meta: [{ name: "description", content: description }],
       link: [
-        { rel: "icon", href: "/favicon.ico" },
-        { rel: "apple-touch-icon", href: "/icon-192x192.png" },
+        // The number makes browsers drop the old icon they have saved.
+        { rel: "icon", href: "/favicon.ico?v=5", sizes: "48x48" },
+        {
+          rel: "icon",
+          href: "/favicon-96x96.png?v=5",
+          type: "image/png",
+          sizes: "96x96",
+        },
+        { rel: "apple-touch-icon", href: "/icon-192x192.png?v=5" },
       ],
     },
   },

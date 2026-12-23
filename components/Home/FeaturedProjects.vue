@@ -1,5 +1,5 @@
 <template>
-  <section class="wrap" aria-labelledby="work">
+  <section class="wrap" data-ridge aria-labelledby="work">
     <h2 id="work" class="h2">Selected projects</h2>
 
     <article v-for="p in featured" :key="p.slug" class="feature">
@@ -41,7 +41,7 @@ const featured = computed(() => projects.value.filter((p) => p.demo));
 const copy = {
   codepie: {
     what: "CHARUSAT runs its database, algorithms and competitive programming assessments on CodePie. It has hosted contests with over 500 participants and runs more than 6,000 code executions an hour.",
-    try: "Students submit SQL, and SQL can destroy things. So every submission runs in a separate Docker container. Try to break it.",
+    try: "Students submit code in C, C++, Python, Java, SQL and more, and any of it could do damage. So every submission runs in its own sandbox. Try to break it.",
   },
   "git-history-storyteller": {
     what: "Give it a GitHub repository and it writes the project’s story, profiles the contributors, and answers questions about the history.",

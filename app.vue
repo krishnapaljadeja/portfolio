@@ -3,7 +3,8 @@
   <a href="#main" class="skip btn">Skip to content</a>
   <p class="sr-only" aria-live="polite">{{ announced }}</p>
   <div id="smooth-wrapper">
-    <div id="smooth-content">
+    <div id="smooth-content" class="world">
+      <AppForest />
       <AppNavbar />
       <NuxtPage />
       <AppFooter />

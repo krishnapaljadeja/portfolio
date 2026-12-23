@@ -80,7 +80,7 @@
       </aside>
     </div>
 
-    <section v-if="project.demo" class="try">
+    <section v-if="project.demo" class="try" data-ridge>
       <h2 class="h2">
         {{
           project.demo === "sandbox"

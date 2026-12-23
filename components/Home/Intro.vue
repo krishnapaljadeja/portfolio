@@ -43,11 +43,24 @@
         >Hi! {{ touchy ? "Tap" : "Click" }} me</span
       >
     </button>
+    <button
+      v-if="dog"
+      type="button"
+      class="person"
+      :style="dog"
+      aria-label="Pet the dog"
+      @pointerenter="scene?.stir(true)"
+      @pointerleave="scene?.stir(false)"
+      @focus="scene?.stir(true)"
+      @blur="scene?.stir(false)"
+      @click="scene?.pet()"
+    ></button>
   </section>
 </template>
 
 <script setup lang="ts">
 import { SWIM_TIME } from "~/lib/character";
+import { pixelScale, type Box } from "~/lib/pixels";
 import { createScene, type Scene } from "~/lib/scene";
 
 const { site } = useAppConfig();
@@ -56,8 +69,9 @@ const canvas = ref<HTMLCanvasElement>();
 const words = ref<HTMLElement>();
 const scene = shallowRef<Scene>();
 
-// The character is drawn on the canvas; this places a real button over it.
+// Both are drawn on the canvas; these place real buttons over them.
 const person = ref<Record<string, string>>();
+const dog = ref<Record<string, string>>();
 let scale = 4;
 let raf = 0;
 let last = 0;
@@ -73,11 +87,7 @@ function build() {
   const el = canvas.value!;
   const { width, height, left, top } = el.getBoundingClientRect();
   if (!width || !height) return;
-  // A phone on its side is wide but short, so it needs small pixels too.
-  scale =
-    Math.min(width, height) < 500 || width < 700
-      ? 3
-      : Math.max(4, Math.round(width / 380));
+  scale = pixelScale(width, height);
   const W = Math.ceil(width / scale);
   const H = Math.ceil(height / scale);
   if (size === `${W}x${H}`) return;
@@ -126,8 +136,7 @@ function swim() {
   setTimeout(() => (swimming.value = false), SWIM_TIME * 1000);
 }
 function placePerson() {
-  const box = scene.value?.person;
-  person.value =
+  const over = (box?: Box) =>
     box && !still
       ? {
           left: `${box.x * scale}px`,
@@ -136,6 +145,8 @@ function placePerson() {
           height: `${box.h * scale}px`,
         }
       : undefined;
+  person.value = over(scene.value?.person);
+  dog.value = over(scene.value?.dog);
 }
 
 function loop(t: number) {
@@ -218,7 +229,7 @@ onBeforeUnmount(() => cleanup.forEach((f) => f()));
   position: relative;
   height: clamp(36rem, 92svh, 60rem);
   overflow: hidden;
-  background: linear-gradient(var(--sky) 70%, var(--page));
+  background: linear-gradient(var(--sky) 70%, transparent);
 }
 canvas {
   position: absolute;
@@ -274,6 +285,14 @@ p {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin: 1.25rem -4px 0;
+}
+/* On short screens the bubble goes beside them, clear of the buttons. */
+@media (max-height: 600px) {
+  .person span {
+    bottom: auto;
+    left: 100%;
+    transform: none;
+  }
 }
 /* Upright tablets have room for a bigger name above the falls. */
 @media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {

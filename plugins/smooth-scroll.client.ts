@@ -20,7 +20,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 1,
+      // Long enough to feel smooth, short enough to stay under the hand.
+      smooth: 0.6,
     });
     refresh = () => ScrollTrigger.refresh();
   }

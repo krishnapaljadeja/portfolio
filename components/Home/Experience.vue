@@ -1,5 +1,5 @@
 <template>
-  <section class="wrap" aria-labelledby="experience">
+  <section class="wrap" data-ridge aria-labelledby="experience">
     <h2 id="experience" class="h2">Experience</h2>
     <ol>
       <li v-for="r in roles" :key="r.company">

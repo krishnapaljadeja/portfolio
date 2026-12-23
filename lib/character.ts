@@ -15,6 +15,15 @@ export const COLORS: Record<string, [string | null, string | null]> = {
   d: ["#3c1119", "#260c14"],
   j: ["#2b3a55", "#152033"],
   l: ["#d5dee0", "#b9f0e4"],
+  e: ["#8c1f2b", "#05070b"], // the other end of the brim, hair by night
+  c: ["#e6a18c", "#9a7672"], // cheeks
+  G: ["#f2d6b8", "#c0cdc3"], // chin, in the glow of the laptop
+  H: ["#e6a18c", "#c0cdc3"], // the cheek above it
+  m: ["#8c3b36", "#4c1f25"], // mouth
+  D: ["#cf9250", "#7f5c3c"], // the dog, its ears and tail, its pale fur
+  E: ["#8f5a33", "#523828"],
+  W: ["#f8ecd8", "#b3aea4"],
+  h: ["#cf3f4a", "#f27a83"], // hearts, collar
 };
 
 const LEGS = [
@@ -46,15 +55,15 @@ export const SPRITES = {
     ...LEGS,
   ],
   wave: [
-    "...n.nn...........",
-    "....KKKKKK........",
-    "..nKKKKKKKK.......",
-    ".nBBBBBBBBBB..ss..",
-    "..kkkkkkkkk...ss..",
-    "..kksssssk....r...",
-    "..ksksskss...rr...",
-    "..kssssssk..rr....",
-    "...ssskss..rr.....",
+    "..n.nn.nn.........",
+    ".n.KKKKKK.n.......",
+    ".nKKKKKKKKn.......",
+    "neBBBBBBBBen..ss..",
+    ".nkksssskkn...ss..",
+    ".nkskssksknn..r...",
+    "..ssksskss...rr...",
+    "..cssmmsGH...rr...",
+    "...sssGGG...rr....",
     "...rrrrrrrrr..l...",
     "..rrrrrrrrr...l...",
     "..ddddddddd..ll...",
@@ -84,6 +93,41 @@ export const SPRITES = {
     "..sssskk..",
     "ss.rrrrr..",
   ],
+  sleep: [
+    "....DDDD......",
+    "..DDDDDDDEDD..",
+    ".DDDDDDDDEEDD.",
+    "EDDDDDDDDEEkkD",
+    "EEDDDWWDDDDDDk",
+    ".EEEDDWWWWWWW.",
+  ],
+  sit: [
+    "......DDDD....",
+    ".....EEDDDD...",
+    ".....EEDkDDDk.",
+    ".....EEDDWWW..",
+    "......hhhh....",
+    "E....DDDDD....",
+    "EE..DDDDWW....",
+    ".E.DDDDDWW....",
+    ".EDDDDDDWW....",
+    "..DDDDDD.DD...",
+    "..DDDDDDDWW...",
+  ],
+  wag: [
+    "......DDDD....",
+    ".....EEDDDD...",
+    ".....EEDkDDDk.",
+    ".....EEDDWWW..",
+    "......hhhhm...",
+    ".....DDDDD....",
+    "....DDDDWW....",
+    "...DDDDDWW....",
+    "EE.DDDDDWW....",
+    ".EDDDDDD.DD...",
+    "..DDDDDDDWW...",
+  ],
+  heart: ["h.h", "hhh", ".h."],
   laptop: ["....l", "....l", "...ll", "lllll"],
 };
 export type Pose = keyof typeof SPRITES;

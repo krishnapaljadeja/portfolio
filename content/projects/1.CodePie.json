@@ -17,7 +17,7 @@
     "SQLite"
   ],
   "features": [
-    "Runs Python, Java, C++ and JavaScript on a self-hosted Judge0 cluster, and SQL in separate, disposable containers",
+    "Runs C, C++, Python, Java, JavaScript and more on a self-hosted Judge0 cluster, and SQL in separate, disposable containers",
     "Sends each verdict to the browser live, with no page refresh",
     "Works out the standings from submissions in a single query, so they are never out of date",
     "Hosts timed contests for individuals and teams, with partial credit per test",

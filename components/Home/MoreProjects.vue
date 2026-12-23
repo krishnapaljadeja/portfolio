@@ -1,5 +1,5 @@
 <template>
-  <section class="wrap" aria-labelledby="more">
+  <section class="wrap" data-ridge aria-labelledby="more">
     <h2 id="more" class="h2">More projects</h2>
     <ul>
       <AppProjectCard v-for="p in rest" :key="p.slug" :project="p" />
